@@ -148,6 +148,10 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .modal-box .ic{font-size:44px}
 .modal-box h2{margin:8px 0 6px;font-size:21px}
 .modal-box p{margin:0 0 18px;color:var(--mut)}
+.consent{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;max-width:640px;margin:0 auto;background:#1d2433;color:#fff;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:up .25s ease-out}
+.consent p{flex:1 1 260px;margin:0;font-size:14px;line-height:1.45}
+.consent .btn{padding:10px 16px;font-size:13px}
+.consent .btn.ghost{background:transparent;color:#fff;border-color:#4a5366;box-shadow:none}
 .cf{position:fixed;top:-14px;width:9px;height:14px;border-radius:2px;z-index:100;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 
@@ -352,6 +356,71 @@ function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 function starsHtml(n) { return [1, 2, 3].map(i => i <= n ? '★' : '☆').join(''); }
 
 /* ============================================================
+   MÉTRICAS (PostHog)
+   A região/cidade vem do IP, calculada pelo PostHog na chegada
+   do evento. Preencha a chave do projeto (começa com "phc_").
+   Sem chave, nada é enviado.
+   ============================================================ */
+const POSTHOG_KEY  = 'phc_DkdHjJD2eYFqMTxXGwpRx2kxEkaHV6xquKzYYgdQGTNF'; // chave pública do projeto (só envia dados)
+const POSTHOG_HOST = 'https://us.i.posthog.com';  // ou 'https://eu.i.posthog.com'
+const CONSENT_KEY  = 'missao-reforma-consent';    // 'yes' | 'no' | ausente
+
+let phQueue = [];
+function consentState() { try { return localStorage.getItem(CONSENT_KEY); } catch (e) { return null; } }
+function phReady() { return window.posthog && window.posthog.__loaded; }
+
+function initAnalytics() {
+  const c = consentState();
+  if (!POSTHOG_KEY || c === 'no' || window.__phLoading) return;
+  window.__phLoading = true;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = POSTHOG_HOST.replace('.i.posthog.com', '-assets.i.posthog.com') + '/static/array.js';
+  s.onload = () => {
+    window.posthog.init(POSTHOG_KEY, {
+      api_host: POSTHOG_HOST,
+      // Sem consentimento: nada é gravado no navegador (sem cookies)
+      persistence: c === 'yes' ? 'localStorage+cookie' : 'memory',
+      person_profiles: 'identified_only',
+      capture_pageview: true,
+      capture_pageleave: true,
+      capture_exceptions: true,
+      autocapture: false,
+      loaded: () => { phQueue.forEach(([n, p]) => window.posthog.capture(n, p)); phQueue = []; }
+    });
+  };
+  document.head.appendChild(s);
+}
+
+function track(name, props) {
+  if (!POSTHOG_KEY || consentState() === 'no') return;
+  const p = Object.assign({ xp_total: S.xp, streak: liveStreak(), hearts: S.hearts, lessons_completed: Object.keys(S.levels).length }, props || {});
+  if (phReady()) window.posthog.capture(name, p); else phQueue.push([name, p]);
+}
+
+function setConsent(v) {
+  try { localStorage.setItem(CONSENT_KEY, v); } catch (e) {}
+  const b = document.querySelector('.consent'); if (b) b.remove();
+  if (v === 'yes') {
+    if (phReady()) window.posthog.set_config({ persistence: 'localStorage+cookie' }); else initAnalytics();
+    track('consent_given');
+  } else if (phReady()) {
+    window.posthog.opt_out_capturing();
+  }
+}
+
+function renderConsent() {
+  if (!POSTHOG_KEY || consentState() || document.querySelector('.consent')) return;
+  const d = document.createElement('div');
+  d.className = 'consent';
+  d.innerHTML = `<p>🍪 Usamos cookies e dados de navegação (como região aproximada) para entender como o jogo é usado e melhorá-lo.</p>
+    <button class="btn ghost" data-consent="no">Recusar</button><button class="btn" data-consent="yes">Aceitar</button>`;
+  d.addEventListener('click', e => { const b = e.target.closest('[data-consent]'); if (b) setConsent(b.dataset.consent); });
+  document.body.appendChild(d);
+}
+function hideConsent() { const b = document.querySelector('.consent'); if (b) b.remove(); }
+
+/* ============================================================
    SOM E CONFETE
    ============================================================ */
 let AC;
@@ -458,6 +527,7 @@ function screenMap() {
   });
   h += disclaimer() + '</main>';
   show(h);
+  renderConsent();
 }
 
 function screenProfile() {
@@ -505,12 +575,14 @@ function watchAd(btn, levelId) {
   // Simulação de anúncio recompensado (rewarded ad)
   let n = 5;
   btn.disabled = true;
+  track('rewarded_ad_started', { level_id: levelId || null });
   btn.textContent = `Anúncio de exemplo… ${n}`;
   const t = setInterval(() => {
     n--;
     if (n > 0) { btn.textContent = `Anúncio de exemplo… ${n}`; return; }
     clearInterval(t);
     S.hearts = Math.min(MAXH, S.hearts + 1); save(); sound('ok');
+    track('rewarded_ad_completed', { level_id: levelId || null });
     if (!btn.isConnected) return; // a pessoa saiu da tela durante o anúncio
     show(header() + `<main class="center"><div class="big">❤️</div><h1>+1 vida!</h1><p>Bora continuar estudando.</p>
       <div class="actions">${levelId ? `<button class="btn block" data-level="${levelId}">Tentar a lição de novo</button>` : ''}
@@ -524,9 +596,10 @@ function watchAd(btn, levelId) {
 function startLesson(id) {
   regen();
   if (!isUnlocked(id)) return;
-  if (S.hearts <= 0) return screenNoHearts(id);
   const lv = findLevel(id);
-  L = { lv, queue: lv.questions.map((_, i) => i), done: 0, total: lv.questions.length, mistakes: new Set() };
+  if (S.hearts <= 0) { track('lesson_blocked_no_hearts', { level_id: id, level_title: lv.title }); return screenNoHearts(id); }
+  L = { lv, queue: lv.questions.map((_, i) => i), done: 0, total: lv.questions.length, mistakes: new Set(), t0: Date.now(), answers: 0 };
+  track('lesson_started', { level_id: lv.id, level_title: lv.title, world_id: lv.world.id, is_replay: !!S.levels[lv.id] });
   renderQuestion();
 }
 function cur() { return L.lv.questions[L.qi]; }
@@ -543,6 +616,7 @@ function renderQuestion() {
 }
 
 function drawQuestion() {
+  hideConsent();
   const q = cur(), pct = Math.round(L.done / L.total * 100);
   const label = { mc: 'Escolha a resposta', tf: 'Verdadeiro ou falso?', order: 'Coloque em ordem', match: 'Ligue os pares' }[q.type];
   let body = '';
@@ -639,6 +713,12 @@ function check() {
     S.hearts = Math.max(0, S.hearts - 1); save();
     L.msg = q.type === 'match' ? 'Você errou alguns pares' : 'Quase lá…';
   }
+  L.answers++;
+  track('question_answered', {
+    level_id: L.lv.id, question_id: L.lv.id + '-q' + (L.qi + 1), question_type: q.type,
+    question_text: q.q.slice(0, 120), correct: ok, is_retry: L.mistakes.has(L.qi) && ok
+  });
+  if (!ok && S.hearts <= 0) track('hearts_depleted', { level_id: L.lv.id, progress_pct: Math.round(L.done / L.total * 100) });
   sound(ok ? 'ok' : 'bad');
   drawQuestion();
 }
@@ -664,6 +744,12 @@ function finish() {
   const r = rank(S.xp), rankUp = r.name !== oldRank;
   const acc = Math.round(L.total / (L.total + m) * 100);
   const nextLv = allLevels().find(l => !S.levels[l.id]);
+  track('lesson_completed', {
+    level_id: lv.id, level_title: lv.title, world_id: lv.world.id, stars, mistakes: m, perfect,
+    accuracy_pct: acc, xp_gained: gain, duration_sec: Math.round((Date.now() - L.t0) / 1000), first_time: !prev
+  });
+  newB.forEach(b => track('badge_earned', { badge_id: b.id, badge_name: b.name }));
+  if (rankUp) track('rank_up', { rank: r.name });
   L = null;
 
   let banners = '';
@@ -712,11 +798,15 @@ app.addEventListener('click', e => {
     case 'map': return screenMap();
     case 'profile': return screenProfile();
     case 'quit':
-      return askConfirm('🚪', 'Sair da lição?', 'O progresso desta lição será perdido. XP e vidas já gastas continuam como estão.', 'Sair', screenMap);
+      return askConfirm('🚪', 'Sair da lição?', 'O progresso desta lição será perdido. XP e vidas já gastas continuam como estão.', 'Sair', () => {
+        if (L) track('lesson_abandoned', { level_id: L.lv.id, level_title: L.lv.title, progress_pct: Math.round(L.done / L.total * 100), answers: L.answers, duration_sec: Math.round((Date.now() - L.t0) / 1000) });
+        screenMap();
+      });
     case 'ad': return watchAd(t, d.id);
     case 'sound': S.sound = !S.sound; save(); return screenProfile();
     case 'reset':
       return askConfirm('🗑️', 'Recomeçar do zero?', 'Isso apaga seu XP, estrelas, ofensiva e medalhas. Não dá para desfazer.', 'Apagar tudo', () => {
+        track('progress_reset');
         S = Object.assign({}, DEFAULT, { heartsTs: Date.now(), levels: {}, badges: [] }); save(); screenMap();
       });
   }
@@ -745,6 +835,7 @@ setInterval(() => {
   if (el) { el.textContent = '❤️ ' + S.hearts; el.title = S.hearts < MAXH ? 'Próxima vida em ' + nextHeartIn() : 'Vidas cheias'; }
 }, 30000);
 
+initAnalytics();
 screenMap();
 </script>
 </body>
