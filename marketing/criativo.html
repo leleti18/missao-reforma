@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Criativo · Missão Reforma</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0b6e4c}
+body{font-family:"Segoe UI","Nunito",system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.canvas{position:relative;overflow:hidden;width:1080px;height:1080px;padding:80px 70px 80px 80px;
+  background:radial-gradient(circle at 15% 10%,#2fc48d 0,transparent 45%),radial-gradient(circle at 95% 95%,#0a5c40 0,transparent 50%),linear-gradient(140deg,#0f8f64,#12a372 50%,#0c7d57);
+  display:grid;grid-template-columns:540px 1fr;grid-template-rows:1fr auto;grid-template-areas:"copy phone" "cta phone";column-gap:30px}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.18;background:#fff}
+.b1{width:420px;height:420px;right:-140px;top:-160px}
+.b2{width:260px;height:260px;left:-120px;bottom:-110px;background:#f6b40e;opacity:.25}
+.grid-bg{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 2px,transparent 2px);background-size:36px 36px;opacity:.6}
+
+.copy{grid-area:copy;position:relative;z-index:2;align-self:center}
+.brand{display:flex;align-items:center;gap:14px;font-weight:900;font-size:30px;letter-spacing:-.01em}
+.brand b{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:#fff;color:#0c7d57;font-size:30px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.tag{display:inline-block;margin-top:34px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35);padding:10px 20px;border-radius:99px;font-weight:800;font-size:22px}
+h1{margin-top:22px;font-size:74px;line-height:1.02;font-weight:900;letter-spacing:-.025em}
+h1 span{color:#ffd54a;display:block}
+.sub{margin-top:24px;font-size:28px;line-height:1.35;font-weight:600;opacity:.96}
+.sub b{background:#ffd54a;color:#3b2a00;padding:0 10px;border-radius:8px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;list-style:none}
+.pills li{background:#fff;color:#1d2433;font-weight:800;font-size:20px;padding:10px 16px;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+
+.cta-wrap{grid-area:cta;position:relative;z-index:2}
+.cta{display:inline-block;background:#f6b40e;color:#3b2a00;font-weight:900;font-size:30px;padding:22px 36px;border-radius:20px;box-shadow:0 7px 0 #c98f00;letter-spacing:-.01em}
+.bio{margin-top:16px;font-weight:700;font-size:20px;opacity:.85}
+
+.phone-wrap{grid-area:phone;position:relative;z-index:2;align-self:center;justify-self:center}
+.phone{width:380px;height:770px;background:#121826;border-radius:54px;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.35),inset 0 0 0 2px #2b3345;transform:rotate(4deg)}
+.notch{position:absolute;top:28px;left:50%;margin-left:-55px;width:110px;height:28px;background:#121826;border-radius:20px;z-index:3}
+.screen{height:100%;background:#f5f7fb;border-radius:42px;overflow:hidden;color:#1d2433;padding:64px 22px 0;position:relative}
+.lhead{display:flex;align-items:center;gap:10px;font-size:18px;color:#6b7385;font-weight:800}
+.bar{flex:1;height:12px;background:#e3e6ee;border-radius:99px;overflow:hidden}
+.bar i{display:block;width:70%;height:100%;background:#12a372;border-radius:99px}
+.hearts{color:#e5484d}
+.qtype{margin-top:30px;font-size:12px;font-weight:800;color:#6b7385;letter-spacing:.07em}
+.q{margin-top:8px;font-size:25px;font-weight:900;line-height:1.25}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.opt{border:2px solid #e3e6ee;border-bottom-width:4px;border-radius:14px;background:#fff;padding:22px 6px;text-align:center;font-weight:800;font-size:17px}
+.opt.ok{border-color:#12a372;background:#e6f7ef}
+.fb{position:absolute;left:0;right:0;bottom:0;background:#d9f5e8;padding:22px 22px 30px}
+.fb h3{color:#0c7d57;font-size:23px;font-weight:900}
+.fb p{font-size:15px;line-height:1.4;margin-top:6px;font-weight:600}
+.btn{margin-top:16px;background:#12a372;color:#fff;text-align:center;font-weight:900;font-size:16px;padding:14px;border-radius:14px;box-shadow:0 4px 0 #0c7d57;letter-spacing:.05em}
+
+.float{position:absolute;z-index:4;background:#fff;color:#1d2433;font-weight:900;border-radius:18px;padding:14px 20px;font-size:24px;box-shadow:0 10px 24px rgba(0,0,0,.25),0 4px 0 rgba(0,0,0,.08);white-space:nowrap}
+.f1{top:36px;left:-80px;color:#c98f00;transform:rotate(-6deg)}
+.f2{top:330px;right:-50px;color:#f97316;transform:rotate(5deg)}
+.f3{bottom:250px;left:-90px;transform:rotate(-3deg)}
+
+/* ===== Stories 1080x1920 ===== */
+.story .canvas{height:1920px;padding:140px 90px 140px;grid-template-columns:1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"copy" "phone" "cta";row-gap:30px;text-align:center}
+.story .brand{justify-content:center;font-size:36px}
+.story .brand b{width:64px;height:64px;font-size:36px}
+.story .tag{font-size:26px;margin-top:30px}
+.story h1{font-size:96px}
+.story .sub{font-size:36px;margin-top:24px;padding:0 20px}
+.story .pills{display:none}
+.story .phone{width:380px;height:700px;transform:rotate(3deg)}
+.story .q{font-size:28px}
+.story .cta{font-size:40px;padding:28px 50px}
+.story .bio{font-size:26px}
+.story .f1{left:-110px}.story .f2{right:-100px}.story .f3{left:-130px}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="grid-bg"></div><div class="blob b1"></div><div class="blob b2"></div>
+
+  <div class="copy">
+    <div class="brand"><b>M</b>Missão Reforma</div>
+    <div class="tag">🎮 Reforma Tributária gamificada</div>
+    <h1>Reforma Tributária <span>sem dor de cabeça.</span></h1>
+    <p class="sub">Entenda IBS, CBS e Imposto Seletivo <b>jogando</b>, em lições de 3 minutos.</p>
+    <ul class="pills"><li>⭐ Ganhe XP</li><li>🔥 Mantenha a ofensiva</li><li>🏆 Suba de nível</li></ul>
+  </div>
+
+  <div class="phone-wrap">
+    <div class="float f1">⭐ +10 XP</div>
+    <div class="float f2">🔥 7 dias seguidos</div>
+    <div class="float f3">🏆 Nova medalha!</div>
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="lhead"><span>✕</span><div class="bar"><i></i></div><span class="hearts">❤️ 5</span></div>
+      <div class="qtype">⏳ CRONOGRAMA · VERDADEIRO OU FALSO?</div>
+      <div class="q">Em 2027, PIS e Cofins deixam de existir.</div>
+      <div class="tf"><div class="opt ok">✅ Verdadeiro</div><div class="opt">❌ Falso</div></div>
+      <div class="fb">
+        <h3>Mandou bem! 🎉</h3>
+        <p>A partir de 2027, a CBS substitui PIS e Cofins de uma vez.</p>
+        <div class="btn">CONTINUAR</div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="cta-wrap">
+    <div class="cta">Comece a jogar grátis →</div>
+    <div class="bio">🔗 Link na bio</div>
+  </div>
+</div>
+<script>
+  if (location.search.includes('story')) document.body.classList.add('story');
+</script>
+</body>
+</html>
