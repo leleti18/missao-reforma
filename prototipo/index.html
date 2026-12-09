@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missão Reforma · aprenda a Reforma Tributária jogando</title>
+<meta name="description" content="Lições curtas e gamificadas sobre IBS, CBS, Imposto Seletivo e a transição da Reforma Tributária para contadores.">
+<style>
+:root{
+  --pri:#12a372;--pri-d:#0c7d57;--gold:#f6b40e;--gold-d:#c98f00;--red:#e5484d;--red-d:#b83236;
+  --blue:#3b82f6;--ink:#1d2433;--mut:#6b7385;--line:#e3e6ee;--bg:#f5f7fb;--card:#fff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* Topo */
+.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid var(--line)}
+.top-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 16px}
+.logo{font-weight:900;font-size:19px;color:var(--pri-d);display:flex;align-items:center;gap:8px;background:none;border:0;padding:0}
+.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--pri);color:#fff;font-size:18px;box-shadow:0 3px 0 var(--pri-d)}
+.stats{margin-left:auto;display:flex;gap:2px}
+.stat{display:flex;align-items:center;gap:4px;font-weight:800;padding:6px 9px;border-radius:12px;border:0;background:transparent;font-size:15px}
+.stat:hover{background:var(--bg)}
+.stat.fire{color:#f97316}.stat.xp{color:var(--gold-d)}.stat.heart{color:var(--red)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#0f8f64,#12a372 55%,#3cc28f);color:#fff;border-radius:22px;padding:22px;box-shadow:0 6px 0 #0b6e4c;margin-top:8px}
+.rank-tag{display:inline-block;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px;font-weight:800;font-size:13px}
+.hero h1{margin:10px 0 6px;font-size:24px;line-height:1.2}
+.hero p{margin:0 0 14px;opacity:.95}
+.xpbar{height:12px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .6s}
+.hero small{display:block;margin-top:6px;font-weight:700;opacity:.9}
+
+/* Mapa */
+.world{background:var(--wc);color:#fff;border-radius:18px;padding:16px 18px;margin:28px 0 4px;box-shadow:0 5px 0 var(--wcd)}
+.world h2{margin:0;font-size:18px}.world p{margin:4px 0 0;opacity:.92;font-size:14px}
+.path{display:flex;flex-direction:column;align-items:center;gap:22px;padding:26px 0 10px}
+.stop{display:flex;flex-direction:column;align-items:center;position:relative}
+.node{width:80px;height:74px;border-radius:50%;border:0;background:var(--wc);box-shadow:0 7px 0 var(--wcd);color:#fff;font-size:30px;transition:transform .1s,box-shadow .1s}
+.node:hover:not(:disabled){filter:brightness(1.06)}
+.node:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 var(--wcd)}
+.node.done{background:var(--gold);box-shadow:0 7px 0 var(--gold-d)}
+.node.locked{background:#d9dde6;box-shadow:0 7px 0 #b8beca;color:#8f97a8;cursor:not-allowed}
+.node.current{animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 7px 0 var(--wcd),0 0 0 0 rgba(18,163,114,.45)}50%{box-shadow:0 7px 0 var(--wcd),0 0 0 14px rgba(18,163,114,0)}}
+.node-label{font-weight:800;font-size:14px;text-align:center;margin-top:12px;max-width:150px}
+.stars-mini{font-size:13px;color:var(--gold-d);letter-spacing:1px}
+.bubble{position:absolute;top:-38px;background:#fff;border:2px solid var(--line);color:var(--pri-d);font-weight:900;font-size:13px;padding:5px 12px;border-radius:10px;white-space:nowrap;animation:bob 1.4s ease-in-out infinite}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.soon{background:#fff;border:2px dashed var(--line);border-radius:16px;padding:18px;text-align:center;color:var(--mut);font-weight:700;margin-top:12px}
+
+.ad{margin:26px 0;border:2px dashed #c9ceda;border-radius:14px;min-height:96px;display:grid;place-items:center;color:#9aa1b2;font-size:13px;font-weight:700;background:repeating-linear-gradient(45deg,#fafbfd,#fafbfd 10px,#f3f5f9 10px,#f3f5f9 20px);text-align:center;padding:10px}
+.disc{font-size:12.5px;color:var(--mut);text-align:center;margin-top:30px;line-height:1.5}
+
+/* Lição */
+.lesson{max-width:640px;margin:0 auto;padding:18px 16px 260px}
+.lhead{display:flex;align-items:center;gap:14px}
+.x{background:none;border:0;font-size:26px;color:var(--mut);line-height:1;padding:4px}
+.bar{flex:1;height:16px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .45s cubic-bezier(.3,1.4,.5,1)}
+.hearts{font-weight:900;color:var(--red);font-size:17px;white-space:nowrap}
+.qtype{color:var(--mut);font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;margin:30px 0 6px}
+.qtext{font-size:22px;font-weight:800;line-height:1.35;margin:0 0 22px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:13px 15px;font-size:16px;font-weight:700;display:flex;gap:12px;align-items:center;transition:background .12s,border-color .12s}
+.opt:hover:not(:disabled){background:#f8f9fc}
+.opt .k{flex:none;width:28px;height:28px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:13px;color:var(--mut)}
+.opt.sel{border-color:var(--blue);background:#eef4ff}.opt.sel .k{border-color:var(--blue);color:var(--blue)}
+.opt.ok{border-color:var(--pri);background:#e6f7ef}.opt.ok .k{border-color:var(--pri);color:var(--pri)}
+.opt.bad{border-color:var(--red);background:#fdeced}.opt.bad .k{border-color:var(--red);color:var(--red)}
+.opt:disabled{cursor:default}
+.tf{grid-template-columns:1fr 1fr}.tf .opt{justify-content:center;font-size:18px;padding:24px 10px}
+
+.answer-row{min-height:66px;border-bottom:2px solid var(--line);display:flex;flex-direction:column;gap:8px;padding:6px 0 14px;margin-bottom:18px}
+.answer-row.ok .chip{border-color:var(--pri);background:#e6f7ef}
+.answer-row.bad .chip{border-color:var(--red);background:#fdeced}
+.ph{color:#a3a9b8;font-weight:700;padding:12px 0}
+.pool{display:flex;flex-direction:column;gap:8px}
+.chip{background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:11px 14px;font-weight:700;font-size:15px;text-align:left}
+.chip.used{opacity:.35}
+.chip .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--pri);color:#fff;font-size:12px;margin-right:8px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{display:flex;flex-direction:column;gap:10px}
+.chip.m{min-height:64px;font-size:14px}
+.chip.sel{border-color:var(--blue);background:#eef4ff}
+.chip.matched{border-color:#bfe9d6;background:#f0faf5;color:#7bbfa0}
+.chip.flash{border-color:var(--red);background:#fdeced;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);padding:16px;z-index:20;animation:up .2s ease-out}
+.foot.ok{background:#d9f5e8;border-color:#bfe9d6}.foot.bad{background:#fde3e4;border-color:#f6c6c8}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.foot-in{max-width:640px;margin:0 auto;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fb{flex:1 1 320px}
+.fb h3{margin:0 0 4px;font-size:20px}
+.foot.ok .fb h3{color:var(--pri-d)}.foot.bad .fb h3{color:var(--red-d)}
+.fb p{margin:2px 0;font-size:14.5px;line-height:1.45}
+.fb small{display:block;margin-top:6px;font-weight:700;opacity:.75;font-size:12.5px}
+.hint{color:var(--mut);font-weight:700;font-size:14px}
+
+.btn{border:0;border-radius:14px;padding:14px 26px;font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.05em;background:var(--pri);color:#fff;box-shadow:0 4px 0 var(--pri-d);transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--pri-d)}
+.btn:disabled{background:#d9dde6;box-shadow:0 4px 0 #c3c8d3;color:#8f97a8;cursor:not-allowed}
+.btn.red{background:var(--red);box-shadow:0 4px 0 var(--red-d)}
+.btn.gold{background:var(--gold);box-shadow:0 4px 0 var(--gold-d);color:#3b2a00}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.block{width:100%}
+
+/* Resultado / telas centrais */
+.center{max-width:520px;margin:0 auto;padding:40px 16px 80px;text-align:center}
+.big{font-size:72px;line-height:1;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.center h1{font-size:28px;margin:14px 0 4px}
+.center>p{color:var(--mut);margin:0 0 18px}
+.stars{font-size:44px;letter-spacing:6px;margin:6px 0 18px}
+.stars span{display:inline-block;color:#d9dde6}
+.stars span.on{color:var(--gold);animation:pop .45s backwards}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 18px}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 6px}
+.card b{display:block;font-size:22px}.card span{font-size:12px;color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.banner{background:#fff7df;border:2px solid #f6dc8a;border-radius:14px;padding:12px;margin-bottom:12px;font-weight:800;text-align:left;display:flex;gap:10px;align-items:center}
+.banner .ic{font-size:28px}
+.actions{display:grid;gap:12px;margin-top:8px}
+
+/* Perfil */
+.panel{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+.panel h2{margin:0 0 12px;font-size:18px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.badge{border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .ic{font-size:34px}.badge b{display:block;margin-top:4px;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.off{filter:grayscale(1);opacity:.45}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-weight:700}
+.row:first-of-type{border-top:0}
+.toggle{border:0;width:52px;height:30px;border-radius:99px;background:#d9dde6;position:relative}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle.on{background:var(--pri)}.toggle.on:after{left:25px}
+.link{background:none;border:0;color:var(--red);font-weight:800;padding:0}
+
+.modal{position:fixed;inset:0;z-index:50;background:rgba(20,26,38,.55);display:grid;place-items:center;padding:16px;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.modal-box{background:#fff;border-radius:20px;padding:24px;max-width:380px;width:100%;text-align:center;animation:pop .25s}
+.modal-box .ic{font-size:44px}
+.modal-box h2{margin:8px 0 6px;font-size:21px}
+.modal-box p{margin:0 0 18px;color:var(--mut)}
+.cf{position:fixed;top:-14px;width:9px;height:14px;border-radius:2px;z-index:100;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+
+@media (max-width:480px){
+  .qtext{font-size:19px}.hero h1{font-size:21px}.logo span{display:none}
+  .stat{padding:6px 6px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   CONTEÚDO — cada lição tem perguntas de 4 tipos:
+   mc (múltipla escolha), tf (verdadeiro/falso),
+   order (ordenar), match (ligar pares)
+   ============================================================ */
+const WORLDS = [
+  {
+    id: 'w1', title: 'Mundo 1 · Fundamentos', color: '#12a372', dark: '#0c7d57',
+    desc: 'O que muda, quais tributos saem e quais entram.',
+    levels: [
+      { id: 'l1', icon: '📜', title: 'O que mudou', questions: [
+        { type: 'mc', q: 'Qual emenda constitucional aprovou a Reforma Tributária sobre o consumo?',
+          options: ['EC 132/2023', 'LC 123/2006', 'Lei 6.404/1976', 'EC 109/2021'], answer: 0,
+          explain: 'A EC 132, promulgada em dezembro de 2023, criou o novo modelo de tributação do consumo. As demais são o Estatuto do Simples, a Lei das S.A. e a PEC Emergencial de 2021.',
+          ref: 'EC 132/2023' },
+        { type: 'mc', q: 'Qual lei complementar regulamentou o IBS, a CBS e o Imposto Seletivo?',
+          options: ['LC 214/2025', 'LC 87/1996', 'LC 116/2003', 'LC 123/2006'], answer: 0,
+          explain: 'A LC 214/2025 é a “lei geral” da reforma. A LC 87/1996 (Lei Kandir) trata do ICMS e a LC 116/2003 do ISS, justamente os tributos que serão substituídos.',
+          ref: 'LC 214/2025' },
+        { type: 'match', q: 'Conecte cada tributo novo ao seu papel',
+          pairs: [['CBS', 'Substitui PIS e Cofins'], ['IBS', 'Substitui ICMS e ISS'], ['Imposto Seletivo', 'Incide sobre bens prejudiciais à saúde ou ao meio ambiente']],
+          explain: 'A CBS é federal; o IBS é compartilhado entre estados e municípios; o Imposto Seletivo é federal e serve para desestimular o consumo de certos itens.',
+          ref: 'CF, arts. 153, VIII; 156-A; 195, V' },
+        { type: 'tf', q: 'A partir de 2027 o IPI tem alíquota zerada, exceto para produtos com industrialização incentivada na Zona Franca de Manaus.',
+          answer: true,
+          explain: 'O IPI não é formalmente extinto, mas é zerado a partir de 2027 e mantido apenas para preservar a competitividade da Zona Franca de Manaus.',
+          ref: 'ADCT, art. 126' },
+        { type: 'mc', q: 'Por que o novo modelo é chamado de “IVA dual”?',
+          options: ['São dois tributos sobre valor agregado: um federal (CBS) e um de estados e municípios (IBS)', 'Porque o tributo é cobrado duas vezes na mesma operação', 'Porque existem só duas alíquotas: cheia e zero', 'Porque vale apenas para bens e serviços digitais'], answer: 0,
+          explain: 'IBS e CBS seguem as mesmas regras de fato gerador, base de cálculo e créditos. Funcionam como um IVA em duas partes, cada uma com seu ente arrecadador.' }
+      ]},
+      { id: 'l2', icon: '⚖️', title: 'IVA dual na prática', questions: [
+        { type: 'mc', q: 'IBS e CBS são cobrados “por fora”. O que isso significa?',
+          options: ['Eles não integram a própria base de cálculo', 'Eles são pagos fora do Brasil', 'Só incidem em operações interestaduais', 'São recolhidos diretamente pelo consumidor final'], answer: 0,
+          explain: 'Diferente do ICMS, cobrado “por dentro”, IBS e CBS não entram na própria base. A alíquota efetiva fica igual à nominal: mais transparência para quem compra.',
+          ref: 'LC 214/2025' },
+        { type: 'mc', q: 'Uma empresa de São Paulo vende para um consumidor final em Salvador (BA). Em regra, o IBS dessa venda fica com:',
+          options: ['O destino: Bahia e Salvador', 'A origem: São Paulo e o município do vendedor', 'Metade para cada estado', 'A União, que redistribui depois'], answer: 0,
+          explain: 'A reforma adota o princípio do destino: o IBS pertence ao estado e ao município do adquirente. Isso reduz a guerra fiscal entre estados.' },
+        { type: 'mc', q: 'Uma empresa vende R$ 1.000 (sem tributos) e comprou insumos de R$ 600 com IBS/CBS destacados. Com alíquota hipotética de 25%, quanto ela recolhe?',
+          options: ['R$ 100', 'R$ 250', 'R$ 150', 'R$ 400'], answer: 0,
+          explain: 'Débito: 25% × 1.000 = R$ 250. Crédito: 25% × 600 = R$ 150. A recolher: R$ 100. Ou seja, tributa-se só o valor agregado (R$ 400 × 25%).',
+          ref: 'Alíquota hipotética, apenas para o exercício' },
+        { type: 'tf', q: 'Na não cumulatividade plena, em regra a empresa toma crédito sobre o que adquire para a atividade, e não apenas sobre insumos “físicos”.',
+          answer: true,
+          explain: 'O crédito passa a ser amplo (crédito financeiro). As principais exceções são bens e serviços de uso ou consumo pessoal, listados na lei.',
+          ref: 'LC 214/2025, arts. 47 e 57' },
+        { type: 'mc', q: 'Quem administra o IBS?',
+          options: ['O Comitê Gestor do IBS', 'A Receita Federal', 'O CONFAZ', 'Cada prefeitura, isoladamente'], answer: 0,
+          explain: 'O Comitê Gestor, formado por representantes de estados e municípios, centraliza arrecadação, distribuição e normas do IBS. A CBS fica com a Receita Federal.',
+          ref: 'CF, art. 156-B' }
+      ]}
+    ]
+  },
+  {
+    id: 'w2', title: 'Mundo 2 · Transição, créditos e regimes', color: '#3b6fe0', dark: '#2a52ad',
+    desc: 'O cronograma até 2033, split payment e regimes diferenciados.',
+    levels: [
+      { id: 'l3', icon: '⏳', title: 'Cronograma', questions: [
+        { type: 'order', q: 'Coloque os marcos da transição na ordem certa',
+          items: ['Ano-teste com CBS de 0,9% e IBS de 0,1%', 'CBS passa a ser cobrada e PIS/Cofins são extintos', 'ICMS e ISS começam a ser reduzidos gradualmente', 'ICMS e ISS deixam de existir'],
+          explain: '2026: teste. 2027: CBS plena, fim de PIS/Cofins e início do Imposto Seletivo. 2029 a 2032: ICMS e ISS caem aos poucos enquanto o IBS sobe. 2033: modelo novo completo.',
+          ref: 'ADCT, arts. 125 a 133' },
+        { type: 'mc', q: 'Em 2026, o que acontece com a CBS e o IBS destacados na nota fiscal?',
+          options: ['É um teste: o valor pode ser compensado com PIS/Cofins devidos', 'São cobrados integralmente, somados aos tributos atuais', 'Não aparecem na nota fiscal', 'Valem só para empresas do Simples Nacional'], answer: 0,
+          explain: '2026 é um ano de calibragem para testar sistemas e documentos fiscais sem aumentar a carga: o valor é compensável com PIS/Cofins, e a lei prevê dispensa do recolhimento para quem cumprir as obrigações acessórias.',
+          ref: 'ADCT, art. 125; LC 214/2025' },
+        { type: 'tf', q: 'Em 2027, PIS e Cofins deixam de existir.', answer: true,
+          explain: 'A partir de 2027 a CBS é cobrada com alíquota cheia e substitui PIS e Cofins de uma vez. A transição longa vale para ICMS e ISS.' },
+        { type: 'mc', q: 'Em que ano o Imposto Seletivo começa a ser cobrado?',
+          options: ['2027', '2026', '2029', '2033'], answer: 0,
+          explain: 'O Imposto Seletivo começa em 2027, junto com a CBS, sobre itens como cigarros, bebidas alcoólicas, bebidas açucaradas e veículos, entre outros.' },
+        { type: 'mc', q: 'De 2029 a 2032, como fica o contribuinte?',
+          options: ['Convive com os dois sistemas: ICMS/ISS diminuindo e IBS aumentando', 'Paga apenas IBS e CBS', 'Fica isento de tributos sobre o consumo', 'Escolhe livremente qual sistema usar'], answer: 0,
+          explain: 'É o período mais trabalhoso para o contador: ICMS e ISS caem para 90%, 80%, 70% e 60% enquanto o IBS cresce. Dois sistemas, duas apurações.',
+          ref: 'ADCT, art. 128' }
+      ]},
+      { id: 'l4', icon: '💳', title: 'Créditos e split payment', questions: [
+        { type: 'mc', q: 'O que é o split payment?',
+          options: ['A separação automática do tributo no momento do pagamento da operação', 'O parcelamento de dívidas tributárias', 'A divisão do IBS entre estado e município', 'Um desconto para quem paga à vista'], answer: 0,
+          explain: 'Quando o cliente paga (cartão, Pix, boleto), o IBS/CBS é separado na liquidação financeira e vai direto para o Fisco. O fornecedor recebe o valor líquido.' },
+        { type: 'tf', q: 'Com o split payment, o fornecedor recebe o valor cheio e só recolhe o tributo no mês seguinte.', answer: false,
+          explain: 'É o contrário: o tributo é segregado na hora do pagamento. Isso muda o fluxo de caixa das empresas, um ponto importante para orientar clientes.' },
+        { type: 'mc', q: 'Em regra, para a empresa compradora aproveitar o crédito de IBS/CBS, o tributo da etapa anterior precisa:',
+          options: ['Ter sido efetivamente extinto (pago), por exemplo via split payment', 'Estar apenas destacado na nota, mesmo sem pagamento', 'Ser aprovado manualmente pelo Comitê Gestor', 'Ser maior que R$ 1.000'], answer: 0,
+          explain: 'A LC 214/2025 condiciona o crédito à extinção do débito na operação anterior. Escolher bons fornecedores passa a pesar ainda mais.',
+          ref: 'LC 214/2025, art. 47' },
+        { type: 'mc', q: 'O cashback da reforma devolve parte dos tributos para:',
+          options: ['Famílias de baixa renda inscritas no CadÚnico', 'Todas as empresas do Lucro Real', 'Quem paga com cartão de crédito', 'Exportadores'], answer: 0,
+          explain: 'O cashback devolve parte do IBS/CBS a famílias de baixa renda do CadÚnico, com percentuais maiores em itens como gás de cozinha, energia elétrica, água e esgoto.' },
+        { type: 'mc', q: 'Os alimentos da Cesta Básica Nacional têm:',
+          options: ['Alíquota zero de IBS e CBS', 'Redução de 60% nas alíquotas', 'Alíquota dobrada', 'Isenção apenas de ICMS'], answer: 0,
+          explain: 'A Cesta Básica Nacional (arroz, feijão, leite, carnes, entre outros) tem alíquota zero. Outros alimentos listados na lei têm redução de 60%.',
+          ref: 'LC 214/2025, Anexo I' }
+      ]},
+      { id: 'l5', icon: '🏪', title: 'Simples e regimes', questions: [
+        { type: 'tf', q: 'O Simples Nacional acaba com a Reforma Tributária.', answer: false,
+          explain: 'O Simples continua. O que muda é que a empresa optante pode recolher IBS e CBS fora do DAS, pelo regime regular, se isso for melhor para os clientes dela.' },
+        { type: 'mc', q: 'Uma empresa do Simples vende para empresas do Lucro Real que querem crédito cheio de IBS/CBS. O que ela pode fazer?',
+          options: ['Optar por recolher IBS e CBS pelo regime regular, fora do Simples', 'Nada: empresas do Simples nunca geram crédito', 'Pedir que o cliente pague o tributo por ela', 'Emitir a nota sem tributos'], answer: 0,
+          explain: 'Pelo Simples, o crédito transferido é limitado ao valor recolhido no regime. Recolhendo por fora, a empresa transfere crédito integral. É uma decisão que o contador precisa simular caso a caso.' },
+        { type: 'mc', q: 'Serviços de saúde e de educação, em regra, têm:',
+          options: ['Redução de 60% nas alíquotas de IBS e CBS', 'Alíquota zero', 'Alíquota cheia', 'Redução de 30%'], answer: 0,
+          explain: 'Saúde, educação e outros itens listados na lei têm redução de 60% das alíquotas.' },
+        { type: 'mc', q: 'Profissões intelectuais regulamentadas, como contabilidade, advocacia e engenharia, em regra têm redução de:',
+          options: ['30%', '60%', '100%', 'Nenhuma redução'], answer: 0,
+          explain: 'A LC 214/2025 prevê redução de 30% para serviços de profissões intelectuais regulamentadas e fiscalizadas por conselho profissional, inclusive a contabilidade.' },
+        { type: 'match', q: 'Conecte cada item ao tratamento previsto',
+          pairs: [['Cesta Básica Nacional', 'Alíquota zero'], ['Saúde e educação', 'Redução de 60%'], ['Serviços de contabilidade', 'Redução de 30%'], ['Cigarros e bebidas alcoólicas', 'Imposto Seletivo']],
+          explain: 'Resumo dos tratamentos diferenciados: zero para a cesta básica, 60% de redução para saúde e educação, 30% para profissões regulamentadas e Imposto Seletivo para itens prejudiciais.' }
+      ]}
+    ]
+  },
+  {
+    id: 'w3', title: 'Mundo 3 · Na prática do escritório', color: '#a855f7', dark: '#7e3bc4', soon: true,
+    desc: 'NF-e com IBS/CBS, apuração assistida e como orientar clientes.'
+  }
+];
+
+const RANKS = [
+  { min: 0,   icon: '🎒', name: 'Estagiário(a) contábil' },
+  { min: 60,  icon: '📎', name: 'Assistente fiscal' },
+  { min: 150, icon: '📊', name: 'Analista tributário' },
+  { min: 300, icon: '💼', name: 'Consultor(a) de IVA' },
+  { min: 500, icon: '🏆', name: 'Especialista na Reforma' }
+];
+
+const BADGES = [
+  { id: 'first',   icon: '🎯', name: 'Primeiro passo',   desc: 'Conclua sua primeira lição',     test: s => Object.keys(s.levels).length >= 1 },
+  { id: 'perfect', icon: '💎', name: 'Gabaritou',        desc: 'Termine uma lição sem errar',    test: s => s.perfectOnce },
+  { id: 'w1',      icon: '🏛️', name: 'Base sólida',      desc: 'Complete o Mundo 1',             test: () => worldDone('w1') },
+  { id: 'w2',      icon: '⏳', name: 'Viajante do tempo', desc: 'Complete o Mundo 2',            test: () => worldDone('w2') },
+  { id: 'streak3', icon: '🔥', name: 'Constância',       desc: 'Ofensiva de 3 dias seguidos',    test: s => s.streak >= 3 },
+  { id: 'xp200',   icon: '⭐', name: '200 XP',            desc: 'Acumule 200 XP',                 test: s => s.xp >= 200 },
+  { id: 'allstar', icon: '🏆', name: 'Colecionador',     desc: '3 estrelas em todas as lições',  test: s => allLevels().every(l => s.levels[l.id] && s.levels[l.id].stars === 3) }
+];
+
+/* ============================================================
+   ESTADO (salvo no navegador)
+   ============================================================ */
+const KEY = 'missao-reforma-v1', MAXH = 5, REGEN = 20 * 60 * 1000;
+const DEFAULT = { xp: 0, hearts: MAXH, heartsTs: Date.now(), streak: 0, lastDay: null, levels: {}, badges: [], perfectOnce: false, sound: true };
+let S = load();
+let L = null; // lição em andamento
+const app = document.getElementById('app');
+
+function load() {
+  try { return Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY) || '{}')); }
+  catch (e) { return Object.assign({}, DEFAULT); }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+function regen() {
+  if (S.hearts >= MAXH) { S.heartsTs = Date.now(); return; }
+  const n = Math.floor((Date.now() - S.heartsTs) / REGEN);
+  if (n > 0) {
+    S.hearts = Math.min(MAXH, S.hearts + n);
+    S.heartsTs = S.hearts >= MAXH ? Date.now() : S.heartsTs + n * REGEN;
+    save();
+  }
+}
+function nextHeartIn() {
+  const ms = Math.max(0, REGEN - (Date.now() - S.heartsTs));
+  const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60;
+  return m + ':' + String(s).padStart(2, '0');
+}
+function dayStr(off) { const d = new Date(); d.setDate(d.getDate() + off); return d.toLocaleDateString('sv'); }
+function liveStreak() { return (S.lastDay === dayStr(0) || S.lastDay === dayStr(-1)) ? S.streak : 0; }
+function bumpStreak() {
+  if (S.lastDay === dayStr(0)) return;
+  S.streak = S.lastDay === dayStr(-1) ? S.streak + 1 : 1;
+  S.lastDay = dayStr(0);
+}
+
+function allLevels() { return WORLDS.flatMap(w => (w.levels || []).map(l => Object.assign({ world: w }, l))); }
+function findLevel(id) { return allLevels().find(l => l.id === id); }
+function isUnlocked(id) { const a = allLevels(), i = a.findIndex(l => l.id === id); return i === 0 || !!S.levels[a[i - 1].id]; }
+function worldDone(wid) { const w = WORLDS.find(x => x.id === wid); return !!w.levels && w.levels.every(l => S.levels[l.id]); }
+function rank(xp) { return RANKS.filter(r => xp >= r.min).pop(); }
+function nextRank(xp) { return RANKS.find(r => r.min > xp); }
+function checkBadges() {
+  const fresh = BADGES.filter(b => !S.badges.includes(b.id) && b.test(S));
+  fresh.forEach(b => S.badges.push(b.id));
+  return fresh;
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function starsHtml(n) { return [1, 2, 3].map(i => i <= n ? '★' : '☆').join(''); }
+
+/* ============================================================
+   SOM E CONFETE
+   ============================================================ */
+let AC;
+function sound(kind) {
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = { ok: [660, 880], bad: [300, 220], win: [523, 659, 784, 1046], tick: [740] }[kind];
+    notes.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * 0.11;
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.2);
+    });
+  } catch (e) {}
+}
+function confetti() {
+  const c = ['#12a372', '#f6b40e', '#3b82f6', '#e5484d', '#a855f7'];
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('i');
+    s.className = 'cf';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.background = c[i % c.length];
+    s.style.animationDuration = (1.8 + Math.random() * 1.6) + 's';
+    s.style.animationDelay = Math.random() * 0.4 + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 4200);
+  }
+}
+
+/* ============================================================
+   TELAS
+   ============================================================ */
+function header() {
+  regen();
+  return `<header class="top"><div class="top-in">
+    <button class="logo" data-act="map" aria-label="Início"><b>M</b><span>Missão Reforma</span></button>
+    <div class="stats">
+      <button class="stat fire" data-act="profile" title="Ofensiva: dias seguidos estudando">🔥 ${liveStreak()}</button>
+      <button class="stat xp" data-act="profile" title="Pontos de experiência">⭐ ${S.xp}</button>
+      <button class="stat heart" data-act="profile" data-hearts title="${S.hearts < MAXH ? 'Próxima vida em ' + nextHeartIn() : 'Vidas cheias'}">❤️ ${S.hearts}</button>
+      <button class="stat" data-act="profile" aria-label="Perfil">👤</button>
+    </div></div></header>`;
+}
+function adSlot(label) {
+  return `<div class="ad" aria-hidden="true">${label || 'Espaço de anúncio'}<br>(AdSense entra aqui)</div>`;
+}
+function disclaimer() {
+  return `<p class="disc">Conteúdo educativo baseado na EC 132/2023 e na LC 214/2025. Não substitui a leitura da legislação nem uma consultoria. Atualizado em dez/2026.</p>`;
+}
+function show(html) { closeModal(); app.innerHTML = html; window.scrollTo(0, 0); }
+
+/* Janela de confirmação própria (o confirm() do navegador é bloqueado em alguns ambientes) */
+function closeModal() { const m = document.querySelector('.modal'); if (m) m.remove(); }
+function askConfirm(icon, title, text, okLabel, onOk) {
+  closeModal();
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.setAttribute('role', 'dialog');
+  m.setAttribute('aria-modal', 'true');
+  m.innerHTML = `<div class="modal-box"><div class="ic">${icon}</div><h2>${title}</h2><p>${text}</p>
+    <div class="actions"><button class="btn red block" data-modal="ok">${okLabel}</button>
+    <button class="btn ghost block" data-modal="cancel">Cancelar</button></div></div>`;
+  m.addEventListener('click', e => {
+    const b = e.target.closest('[data-modal]');
+    if (e.target === m || (b && b.dataset.modal === 'cancel')) return closeModal();
+    if (b && b.dataset.modal === 'ok') { closeModal(); onOk(); }
+  });
+  document.body.appendChild(m);
+  m.querySelector('[data-modal="cancel"]').focus();
+}
+
+function screenMap() {
+  L = null;
+  const all = allLevels(), cur = all.find(l => !S.levels[l.id]);
+  const r = rank(S.xp), nx = nextRank(S.xp);
+  const pct = nx ? Math.round((S.xp - r.min) / (nx.min - r.min) * 100) : 100;
+  const doneToday = S.lastDay === dayStr(0);
+  let h = header() + '<main class="wrap">';
+  h += `<section class="hero">
+      <span class="rank-tag">${r.icon} ${r.name}</span>
+      <h1>Aprenda a Reforma Tributária jogando</h1>
+      <p>Lições de 3 minutos sobre IBS, CBS e Imposto Seletivo. ${doneToday ? '✅ Meta de hoje cumprida!' : '🎯 Meta de hoje: 1 lição.'}</p>
+      <div class="xpbar"><i style="width:${pct}%"></i></div>
+      <small>${nx ? `${S.xp} / ${nx.min} XP para ${nx.icon} ${nx.name}` : 'Você chegou ao nível máximo!'}</small>
+    </section>`;
+  WORLDS.forEach((w, wi) => {
+    h += `<div class="world" style="--wc:${w.color};--wcd:${w.dark}"><h2>${w.title}</h2><p>${w.desc}</p></div>`;
+    if (w.soon) { h += `<div class="soon">🔒 Em breve. Termine os mundos anteriores e fique de olho!</div>`; return; }
+    h += `<div class="path" style="--wc:${w.color};--wcd:${w.dark}">`;
+    w.levels.forEach((l, i) => {
+      const done = S.levels[l.id], un = isUnlocked(l.id), isCur = cur && cur.id === l.id;
+      const off = [0, 72, 0, -72][i % 4];
+      h += `<div class="stop" style="transform:translateX(${off}px)">
+        ${isCur ? '<div class="bubble">COMEÇAR</div>' : ''}
+        <button class="node ${done ? 'done' : un ? '' : 'locked'} ${isCur ? 'current' : ''}" data-level="${l.id}" ${un ? '' : 'disabled'} aria-label="Lição: ${l.title}${un ? '' : ' (bloqueada)'}">${done ? '★' : un ? l.icon : '🔒'}</button>
+        <div class="node-label">${l.title}${done ? `<div class="stars-mini">${starsHtml(done.stars)}</div>` : ''}</div>
+      </div>`;
+    });
+    h += '</div>';
+    if (wi === 0) h += adSlot();
+  });
+  h += disclaimer() + '</main>';
+  show(h);
+}
+
+function screenProfile() {
+  L = null;
+  const r = rank(S.xp), nx = nextRank(S.xp);
+  const pct = nx ? Math.round((S.xp - r.min) / (nx.min - r.min) * 100) : 100;
+  const lessons = Object.keys(S.levels).length;
+  const stars = Object.values(S.levels).reduce((a, v) => a + v.stars, 0);
+  let h = header() + '<main class="wrap">';
+  h += `<section class="hero"><span class="rank-tag">Seu nível</span><h1>${r.icon} ${r.name}</h1>
+    <div class="xpbar"><i style="width:${pct}%"></i></div>
+    <small>${nx ? `Faltam ${nx.min - S.xp} XP para ${nx.name}` : 'Nível máximo!'}</small></section>`;
+  h += `<div class="cards" style="margin-top:16px">
+    <div class="card"><b>🔥 ${liveStreak()}</b><span>Ofensiva</span></div>
+    <div class="card"><b>📚 ${lessons}/${allLevels().length}</b><span>Lições</span></div>
+    <div class="card"><b>★ ${stars}</b><span>Estrelas</span></div></div>`;
+  h += `<section class="panel"><h2>Medalhas</h2><div class="badges">` +
+    BADGES.map(b => `<div class="badge ${S.badges.includes(b.id) ? '' : 'off'}"><div class="ic">${b.icon}</div><b>${b.name}</b><small>${b.desc}</small></div>`).join('') +
+    `</div></section>`;
+  h += `<section class="panel"><h2>Configurações</h2>
+    <div class="row">Efeitos sonoros <button class="toggle ${S.sound ? 'on' : ''}" data-act="sound" aria-pressed="${S.sound}" aria-label="Efeitos sonoros"></button></div>
+    <div class="row">Vidas <span>❤️ ${S.hearts}/${MAXH}${S.hearts < MAXH ? ` · próxima em ${nextHeartIn()}` : ''}</span></div>
+    <div class="row">Apagar meu progresso <button class="link" data-act="reset">Recomeçar</button></div>
+  </section>`;
+  h += `<div class="actions" style="margin-top:18px"><button class="btn block" data-act="map">Voltar ao mapa</button></div>`;
+  h += disclaimer() + '</main>';
+  show(h);
+}
+
+function screenNoHearts(levelId) {
+  L = null;
+  show(header() + `<main class="center">
+    <div class="big">💔</div>
+    <h1>Suas vidas acabaram</h1>
+    <p>Uma vida volta a cada 20 minutos. Próxima em <b>${nextHeartIn()}</b>.</p>
+    <div class="actions">
+      <button class="btn gold block" data-act="ad" data-id="${levelId || ''}">▶ Assistir anúncio e ganhar 1 vida</button>
+      <button class="btn ghost block" data-act="map">Voltar ao mapa</button>
+    </div>
+    ${adSlot()}
+  </main>`);
+}
+
+function watchAd(btn, levelId) {
+  // Simulação de anúncio recompensado (rewarded ad)
+  let n = 5;
+  btn.disabled = true;
+  btn.textContent = `Anúncio de exemplo… ${n}`;
+  const t = setInterval(() => {
+    n--;
+    if (n > 0) { btn.textContent = `Anúncio de exemplo… ${n}`; return; }
+    clearInterval(t);
+    S.hearts = Math.min(MAXH, S.hearts + 1); save(); sound('ok');
+    if (!btn.isConnected) return; // a pessoa saiu da tela durante o anúncio
+    show(header() + `<main class="center"><div class="big">❤️</div><h1>+1 vida!</h1><p>Bora continuar estudando.</p>
+      <div class="actions">${levelId ? `<button class="btn block" data-level="${levelId}">Tentar a lição de novo</button>` : ''}
+      <button class="btn ghost block" data-act="map">Voltar ao mapa</button></div></main>`);
+  }, 1000);
+}
+
+/* ============================================================
+   MOTOR DA LIÇÃO
+   ============================================================ */
+function startLesson(id) {
+  regen();
+  if (!isUnlocked(id)) return;
+  if (S.hearts <= 0) return screenNoHearts(id);
+  const lv = findLevel(id);
+  L = { lv, queue: lv.questions.map((_, i) => i), done: 0, total: lv.questions.length, mistakes: new Set() };
+  renderQuestion();
+}
+function cur() { return L.lv.questions[L.qi]; }
+function ansIdx(q) { return q.type === 'tf' ? (q.answer ? 0 : 1) : q.answer; }
+
+function renderQuestion() {
+  L.qi = L.queue[0];
+  const q = cur();
+  L.sel = null; L.checked = false; L.flash = null;
+  if (q.type === 'mc') L.optOrder = shuffle(q.options.map((_, i) => i));
+  if (q.type === 'order') { L.pool = shuffle(q.items.map((_, i) => i)); L.picked = []; }
+  if (q.type === 'match') { L.left = shuffle(q.pairs.map((_, i) => i)); L.right = shuffle(q.pairs.map((_, i) => i)); L.selL = null; L.matched = []; L.mErr = false; }
+  drawQuestion();
+}
+
+function drawQuestion() {
+  const q = cur(), pct = Math.round(L.done / L.total * 100);
+  const label = { mc: 'Escolha a resposta', tf: 'Verdadeiro ou falso?', order: 'Coloque em ordem', match: 'Ligue os pares' }[q.type];
+  let body = '';
+
+  if (q.type === 'mc' || q.type === 'tf') {
+    const order = q.type === 'tf' ? [0, 1] : L.optOrder;
+    const texts = q.type === 'tf' ? ['✅ Verdadeiro', '❌ Falso'] : q.options;
+    body = `<div class="opts ${q.type === 'tf' ? 'tf' : ''}">` + order.map((oi, k) => {
+      let cls = L.sel === oi ? 'sel' : '';
+      if (L.checked) cls = oi === ansIdx(q) ? 'ok' : (L.sel === oi ? 'bad' : '');
+      return `<button class="opt ${cls}" data-opt="${oi}" ${L.checked ? 'disabled' : ''}>${q.type === 'tf' ? '' : `<span class="k">${k + 1}</span>`}<span>${texts[oi]}</span></button>`;
+    }).join('') + '</div>';
+  }
+
+  if (q.type === 'order') {
+    const rowCls = L.checked ? (L.lastOk ? 'ok' : 'bad') : '';
+    body = `<div class="answer-row ${rowCls}">` +
+      (L.picked.length ? L.picked.map((i, k) => `<button class="chip" data-unpick="${i}" ${L.checked ? 'disabled' : ''}><span class="n">${k + 1}</span>${q.items[i]}</button>`).join('')
+                       : '<span class="ph">Toque nos itens abaixo na ordem certa ↓</span>') +
+      `</div><div class="pool">` +
+      L.pool.map(i => `<button class="chip ${L.picked.includes(i) ? 'used' : ''}" data-pick="${i}" ${L.picked.includes(i) || L.checked ? 'disabled' : ''}>${q.items[i]}</button>`).join('') +
+      `</div>`;
+  }
+
+  if (q.type === 'match') {
+    const fl = L.flash || [];
+    body = `<div class="match"><div class="col">` +
+      L.left.map(i => `<button class="chip m ${L.matched.includes(i) ? 'matched' : ''} ${L.selL === i ? 'sel' : ''} ${fl[0] === i ? 'flash' : ''}" data-ml="${i}" ${L.matched.includes(i) || L.checked ? 'disabled' : ''}>${q.pairs[i][0]}</button>`).join('') +
+      `</div><div class="col">` +
+      L.right.map(i => `<button class="chip m ${L.matched.includes(i) ? 'matched' : ''} ${fl[1] === i ? 'flash' : ''}" data-mr="${i}" ${L.matched.includes(i) || L.checked ? 'disabled' : ''}>${q.pairs[i][1]}</button>`).join('') +
+      `</div></div>`;
+  }
+
+  let foot;
+  if (!L.checked) {
+    const can = (q.type === 'mc' || q.type === 'tf') ? L.sel !== null : q.type === 'order' ? L.picked.length === q.items.length : false;
+    foot = `<div class="foot"><div class="foot-in">
+      <span class="hint">${q.type === 'match' ? 'Toque em um item da esquerda e depois no par da direita' : (q.type === 'mc' ? 'Dica: use as teclas 1–4 e Enter' : '')}</span>
+      ${q.type === 'match' ? '' : `<button class="btn" data-act="check" ${can ? '' : 'disabled'}>Verificar</button>`}
+    </div></div>`;
+  } else {
+    const ok = L.lastOk;
+    let right = '';
+    if (!ok && (q.type === 'mc' || q.type === 'tf')) right = `<p><b>Resposta certa:</b> ${q.type === 'tf' ? (q.answer ? 'Verdadeiro' : 'Falso') : q.options[q.answer]}</p>`;
+    if (!ok && q.type === 'order') right = `<p><b>Ordem certa:</b> ${q.items.join(' → ')}</p>`;
+    foot = `<div class="foot ${ok ? 'ok' : 'bad'}"><div class="foot-in">
+      <div class="fb"><h3>${L.msg}</h3>${right}<p>${q.explain}</p>${q.ref ? `<small>📘 ${q.ref}</small>` : ''}${!ok ? '<small>Essa pergunta volta no fim da lição.</small>' : ''}</div>
+      <button class="btn ${ok ? '' : 'red'}" data-act="next">Continuar</button>
+    </div></div>`;
+  }
+
+  app.innerHTML = `<main class="lesson">
+    <div class="lhead">
+      <button class="x" data-act="quit" aria-label="Sair da lição">✕</button>
+      <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+      <span class="hearts">❤️ ${S.hearts}</span>
+    </div>
+    <div class="qtype">${L.lv.icon} ${L.lv.title} · ${label}</div>
+    <h1 class="qtext">${q.q}</h1>
+    ${body}
+  </main>${foot}`;
+}
+
+function matchRight(ri) {
+  if (L.selL === null) return;
+  if (ri === L.selL) {
+    L.matched.push(ri); L.selL = null; sound('tick');
+    drawQuestion();
+    if (L.matched.length === cur().pairs.length) setTimeout(check, 250);
+  } else {
+    L.mErr = true; L.flash = [L.selL, ri]; L.selL = null; sound('bad');
+    drawQuestion();
+    setTimeout(() => { if (L && L.flash) { L.flash = null; drawQuestion(); } }, 450);
+  }
+}
+
+function check() {
+  if (!L || L.checked) return;
+  const q = cur();
+  let ok;
+  if (q.type === 'mc' || q.type === 'tf') ok = L.sel === ansIdx(q);
+  else if (q.type === 'order') ok = L.picked.every((v, i) => v === i);
+  else ok = !L.mErr;
+
+  L.checked = true; L.lastOk = ok;
+  L.queue.shift();
+  if (ok) {
+    L.done++;
+    L.msg = pick(['Mandou bem! 🎉', 'Isso aí! 👏', 'Correto! ✨', 'Perfeito! 💯']);
+  } else {
+    L.mistakes.add(L.qi);
+    L.queue.push(L.qi);
+    if (S.hearts >= MAXH) S.heartsTs = Date.now();
+    S.hearts = Math.max(0, S.hearts - 1); save();
+    L.msg = q.type === 'match' ? 'Você errou alguns pares' : 'Quase lá…';
+  }
+  sound(ok ? 'ok' : 'bad');
+  drawQuestion();
+}
+
+function next() {
+  if (!L.lastOk && S.hearts <= 0) return screenNoHearts(L.lv.id);
+  if (!L.queue.length) return finish();
+  renderQuestion();
+}
+
+function finish() {
+  const m = L.mistakes.size, perfect = m === 0;
+  const stars = perfect ? 3 : m <= 2 ? 2 : 1;
+  const gain = L.total * 10 + (perfect ? 20 : 0);
+  const lv = L.lv, prev = S.levels[lv.id];
+  const oldRank = rank(S.xp).name;
+  S.levels[lv.id] = { stars: Math.max(stars, prev ? prev.stars : 0) };
+  S.xp += gain;
+  bumpStreak();
+  if (perfect) S.perfectOnce = true;
+  const newB = checkBadges();
+  save();
+  const r = rank(S.xp), rankUp = r.name !== oldRank;
+  const acc = Math.round(L.total / (L.total + m) * 100);
+  const nextLv = allLevels().find(l => !S.levels[l.id]);
+  L = null;
+
+  let banners = '';
+  if (rankUp) banners += `<div class="banner"><span class="ic">${r.icon}</span><div>Subiu de nível!<br><span style="font-weight:700">Agora você é ${r.name}.</span></div></div>`;
+  newB.forEach(b => banners += `<div class="banner"><span class="ic">${b.icon}</span><div>Nova medalha: ${b.name}<br><span style="font-weight:700">${b.desc}</span></div></div>`);
+
+  show(header() + `<main class="center">
+    <div class="big">${perfect ? '🏆' : '🎉'}</div>
+    <h1>${perfect ? 'Lição gabaritada!' : 'Lição concluída!'}</h1>
+    <p>${lv.icon} ${lv.title}</p>
+    <div class="stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}" style="animation-delay:${i * 0.18}s">★</span>`).join('')}</div>
+    <div class="cards">
+      <div class="card"><b style="color:var(--gold-d)">+${gain}</b><span>XP</span></div>
+      <div class="card"><b style="color:var(--pri)">${acc}%</b><span>Precisão</span></div>
+      <div class="card"><b style="color:#f97316">🔥 ${liveStreak()}</b><span>Ofensiva</span></div>
+    </div>
+    ${banners}
+    <div class="actions">
+      ${nextLv ? `<button class="btn block" data-level="${nextLv.id}">Próxima lição: ${nextLv.title}</button>` : ''}
+      <button class="btn ghost block" data-act="map">Voltar ao mapa</button>
+      ${!perfect ? `<button class="btn ghost block" data-level="${lv.id}">Refazer para 3 estrelas</button>` : ''}
+    </div>
+    ${adSlot()}
+  </main>`);
+  sound('win'); confetti();
+}
+
+/* ============================================================
+   EVENTOS
+   ============================================================ */
+app.addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t || t.disabled) return;
+  const d = t.dataset;
+  if (d.level) return startLesson(d.level);
+  if (L && !L.checked) {
+    if (d.opt !== undefined) { L.sel = +d.opt; return drawQuestion(); }
+    if (d.pick !== undefined) { L.picked.push(+d.pick); sound('tick'); return drawQuestion(); }
+    if (d.unpick !== undefined) { L.picked = L.picked.filter(x => x !== +d.unpick); return drawQuestion(); }
+    if (d.ml !== undefined) { L.selL = +d.ml; return drawQuestion(); }
+    if (d.mr !== undefined) return matchRight(+d.mr);
+  }
+  switch (d.act) {
+    case 'check': return check();
+    case 'next': return next();
+    case 'map': return screenMap();
+    case 'profile': return screenProfile();
+    case 'quit':
+      return askConfirm('🚪', 'Sair da lição?', 'O progresso desta lição será perdido. XP e vidas já gastas continuam como estão.', 'Sair', screenMap);
+    case 'ad': return watchAd(t, d.id);
+    case 'sound': S.sound = !S.sound; save(); return screenProfile();
+    case 'reset':
+      return askConfirm('🗑️', 'Recomeçar do zero?', 'Isso apaga seu XP, estrelas, ofensiva e medalhas. Não dá para desfazer.', 'Apagar tudo', () => {
+        S = Object.assign({}, DEFAULT, { heartsTs: Date.now(), levels: {}, badges: [] }); save(); screenMap();
+      });
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (document.querySelector('.modal')) { if (e.key === 'Escape') closeModal(); return; }
+  if (!L) return;
+  if (e.key === 'Escape') { const x = document.querySelector('[data-act="quit"]'); if (x) x.click(); return; }
+  if (e.key === 'Enter') {
+    const b = document.querySelector('[data-act="next"], [data-act="check"]:not(:disabled)');
+    if (b) { e.preventDefault(); b.click(); }
+    return;
+  }
+  const q = cur();
+  if (!L.checked && (q.type === 'mc' || q.type === 'tf')) {
+    const n = parseInt(e.key, 10), btns = [...document.querySelectorAll('[data-opt]')];
+    if (n >= 1 && n <= btns.length) btns[n - 1].click();
+  }
+});
+
+// Atualiza o contador de vidas a cada 30 s
+setInterval(() => {
+  const before = S.hearts; regen();
+  const el = document.querySelector('[data-hearts]');
+  if (el) { el.textContent = '❤️ ' + S.hearts; el.title = S.hearts < MAXH ? 'Próxima vida em ' + nextHeartIn() : 'Vidas cheias'; }
+}, 30000);
+
+screenMap();
+</script>
+</body>
+</html>
